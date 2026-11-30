@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import collections
+import functools
 import json
 import logging
 import os
@@ -9,7 +10,7 @@ import pathlib
 import threading
 import time
 
-from flask import Flask, Response, abort, jsonify, request, send_from_directory
+from flask import Flask, Response, abort, g, jsonify, request, send_from_directory
 
 from . import gemini
 from .agents import followup
@@ -59,10 +60,64 @@ def _limited(bucket: str, limit: int) -> bool:
         return False
 
 
+# ---- auth: Firebase ID tokens (Google or email sign-in), verified on every protected call ---------
+FIREBASE_PROJECT = os.getenv("FIREBASE_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or "itc-rakshak"
+_greq = None
+
+
+def _verify(token: str) -> dict:
+    global _greq
+    from google.auth.transport import requests as gar
+    from google.oauth2 import id_token
+
+    _greq = _greq or gar.Request()
+    return id_token.verify_firebase_token(token, _greq, audience=FIREBASE_PROJECT)
+
+
+def require_user(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        token = request.headers.get("Authorization", "").removeprefix("Bearer ").strip()
+        if not token:
+            return jsonify(error="Sign in first."), 401
+        try:
+            claims = _verify(token)
+        except Exception:
+            claims = None
+        if not claims:
+            return jsonify(error="Your session expired. Sign in again."), 401
+        email = claims.get("email", "")
+        g.user = {"uid": claims.get("user_id") or claims["sub"], "email": email,
+                  "name": claims.get("name") or email.split("@")[0] or "CA"}
+        return fn(*args, **kwargs)
+    return wrapper
+
+
+def _owned(job_id: str) -> dict:
+    job = store.get(job_id)
+    if not job or job.get("owner") not in (g.user["uid"], None):
+        abort(404)
+    return job
+
+
+def _actor() -> str:
+    return f"CA {g.user['email'] or g.user['name']}"
+
+
 # ---- pages --------------------------------------------------------------------------------------
 @app.get("/")
 def index():
-    return send_from_directory(STATIC, "index.html")
+    return send_from_directory(STATIC, "landing.html")
+
+
+@app.get("/login")
+def login_page():
+    return send_from_directory(STATIC, "login.html")
+
+
+@app.get("/app")
+def app_page():
+    return send_from_directory(STATIC, "app.html")
 
 
 @app.get("/static/<path:name>")
@@ -89,12 +144,15 @@ def config():
 
 
 # ---- run ----------------------------------------------------------------------------------------
-def _stream(files: dict, trigger: str):
+def _stream(files: dict, trigger: str, user: dict):
     def gen():
         job = None
         for ev in run_pipeline(files, _buyer(), trigger):
             if ev.get("type") in ("result", "error"):
                 job = ev["job"]
+                job["owner"], job["owner_email"] = user["uid"], user["email"]
+                job["audit"].insert(1, {"t": job["created_at"], "actor": f"CA {user['email'] or user['name']}",
+                                         "action": "run_requested", "detail": f"Signed in as {user['name']}"})
                 try:
                     for kind, (name, data) in files.items():
                         uri = save_upload(job["id"], kind, name, data)
@@ -112,8 +170,9 @@ def _stream(files: dict, trigger: str):
 
 
 @app.post("/api/run")
+@require_user
 def run():
-    if _limited("run", RUNS_PER_IP_PER_HOUR):
+    if _limited("run", RUNS_PER_IP_PER_HOUR) or _limited("run-user-" + g.user["uid"], RUNS_PER_IP_PER_HOUR):
         return jsonify(error="Too many runs from your network; try again later."), 429
     if request.form.get("use_sample") == "1":
         files = {"books": ("purchase_register.csv", (SAMPLE / "purchase_register.csv").read_bytes()),
@@ -127,18 +186,21 @@ def run():
             if not f.filename.lower().endswith((".csv", ".xlsx", ".json")):
                 return jsonify(error=f"{f.filename}: use CSV, XLSX or GSTR-2B JSON"), 400
             files[kind] = (f.filename, f.read())
-    return _stream(files, "upload" if request.form.get("use_sample") != "1" else "sample")
+    return _stream(files, "upload" if request.form.get("use_sample") != "1" else "sample", dict(g.user))
 
 
 @app.get("/api/jobs")
+@require_user
 def jobs():
+    mine = [j for j in store.recent(50) if j.get("owner") == g.user["uid"]][:10]
     return jsonify([{"id": j["id"], "created_at": j["created_at"], "trigger": j.get("trigger"),
-                     "totals": j.get("totals"), "mode": j.get("mode")} for j in store.recent()])
+                     "totals": j.get("totals"), "mode": j.get("mode")} for j in mine])
 
 
 @app.get("/api/jobs/<job_id>")
+@require_user
 def job(job_id):
-    return jsonify(store.get(job_id) or abort(404))
+    return jsonify(_owned(job_id))
 
 
 def _vendor(job, gstin):
@@ -147,15 +209,16 @@ def _vendor(job, gstin):
 
 
 @app.post("/api/jobs/<job_id>/vendors/<gstin>/approve")
+@require_user
 def approve_vendor(job_id, gstin):
-    job = store.get(job_id) or abort(404)
+    job = _owned(job_id)
     v = _vendor(job, gstin)
     body = request.get_json(silent=True) or {}
     if body.get("whatsapp"):
         v["draft"]["whatsapp"] = str(body["whatsapp"])[:4000]
         v["draft"]["edited_by_ca"] = True
     v["status"], v["approved_at"] = "approved", now()
-    job["audit"].append({"t": now(), "actor": "CA", "action": "vendor_message_approved",
+    job["audit"].append({"t": now(), "actor": _actor(), "action": "vendor_message_approved",
                          "detail": f"{v['vendor_name']} ({gstin}): {len(v['invoice_ids'])} invoices, "
                                    f"language={v['draft']['language']}. Queued for WhatsApp/email "
                                    f"(prototype: not actually sent)."})
@@ -164,10 +227,11 @@ def approve_vendor(job_id, gstin):
 
 
 @app.post("/api/jobs/<job_id>/vendors/<gstin>/redraft")
+@require_user
 def redraft(job_id, gstin):
     if _limited("ai", CALLS_PER_IP_PER_HOUR):
         return jsonify(error="Too many AI requests; try again later."), 429
-    job = store.get(job_id) or abort(404)
+    job = _owned(job_id)
     v = _vendor(job, gstin)
     lang = (request.get_json(silent=True) or {}).get("lang", "en")
     if lang not in ("en", "hi"):
@@ -176,21 +240,22 @@ def redraft(job_id, gstin):
     v["draft"] = followup.redraft({**v, "items": [issues[x] for x in v["invoice_ids"]]}, lang,
                                   job["buyer"]["name"], job["deadlines"])
     v["language"] = lang
-    job["audit"].append({"t": now(), "actor": "CA", "action": "draft_regenerated",
+    job["audit"].append({"t": now(), "actor": _actor(), "action": "draft_regenerated",
                          "detail": f"{v['vendor_name']}: language={lang}, by {v['draft']['drafted_by']}"})
     store.save(job)
     return jsonify(vendor=v, audit=job["audit"])
 
 
 @app.post("/api/jobs/<job_id>/ims/approve")
+@require_user
 def approve_ims(job_id):
-    job = store.get(job_id) or abort(404)
+    job = _owned(job_id)
     counts = collections.Counter()
     for i in job["issues"]:
         if i["ims_action"] in ("Accept", "Reject", "Pending") and not i.get("ims_approved"):
             i["ims_approved"] = now()
             counts[i["ims_action"]] += 1
-    job["audit"].append({"t": now(), "actor": "CA", "action": "ims_actions_approved",
+    job["audit"].append({"t": now(), "actor": _actor(), "action": "ims_actions_approved",
                          "detail": ", ".join(f"{k} {v}" for k, v in counts.items()) +
                                    " (prototype: recorded here; file them on the GST portal / via your GSP)"})
     store.save(job)

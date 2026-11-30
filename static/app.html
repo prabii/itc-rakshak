@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · ITC Rakshak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;900&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<div class="gate" id="gate">Checking your sign-in…</div>
+
+<header class="appbar">
+  <a class="wordmark" href="/">ITC Rakshak</a>
+  <p class="client" id="client"></p>
+  <div class="who">
+    <span id="mode" class="mode"></span>
+    <span id="user" class="user"></span>
+    <button type="button" class="btn btn-quiet" id="signout">Sign out</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel run" aria-labelledby="run-title">
+    <div class="run-copy">
+      <h1 id="run-title">Reconcile a month</h1>
+      <p class="muted">Run the demo client (40 invoices, 12 vendors, Nov 2026) or upload a purchase register and a GSTR-2B as CSV, Excel or the portal's JSON. Nothing reaches a vendor until you approve it.</p>
+    </div>
+    <div class="run-actions">
+      <button id="runSample" class="btn btn-primary">Run demo client</button>
+      <label class="file"><input type="file" id="books" accept=".csv,.xlsx,.json"><span>Purchase register</span></label>
+      <label class="file"><input type="file" id="g2b" accept=".csv,.xlsx,.json"><span>GSTR-2B</span></label>
+      <button id="runUpload" class="btn" disabled>Run on my files</button>
+    </div>
+    <p class="tiny muted">Demo files: <a href="/sample/purchase_register.csv">purchase_register.csv</a> and <a href="/sample/gstr2b.csv">gstr2b.csv</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="trace-title">
+    <div class="head"><h2 id="trace-title">Agent trace</h2><span id="elapsed" class="muted num"></span></div>
+    <ol class="pipeline" id="pipeline"></ol>
+    <div class="log" id="log"><p class="muted">Waiting for a run.</p></div>
+  </section>
+
+  <div id="results" hidden>
+    <section class="kpis" id="kpis" aria-label="Summary"></section>
+
+    <section class="panel brief" aria-labelledby="brief-title">
+      <div class="head"><h2 id="brief-title">Supervisor briefing</h2><span id="briefBy" class="by"></span></div>
+      <p class="headline" id="headline"></p>
+      <ul id="bullets"></ul>
+      <details><summary>Critic checks <span id="checkScore"></span></summary><ul class="checks" id="checks"></ul></details>
+    </section>
+
+    <section class="panel" aria-labelledby="issues-title">
+      <div class="head">
+        <h2 id="issues-title">Mismatches and IMS actions</h2>
+        <button id="approveIms" class="btn">Approve suggested IMS actions</button>
+      </div>
+      <div class="table-wrap"><table id="issues"><thead><tr>
+        <th>Vendor</th><th>Invoice</th><th>Cause</th><th class="num">ITC at risk</th><th>Risk</th><th>IMS action</th><th>Why</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="panel" aria-labelledby="vendors-title">
+      <div class="head"><h2 id="vendors-title">Vendor follow-ups</h2><span class="muted">Approval queue</span></div>
+      <div class="vgrid">
+        <ul class="vlist" id="vlist"></ul>
+        <div class="vdetail" id="vdetail"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="audit-title">
+      <div class="head"><h2 id="audit-title">Audit trail</h2><span class="muted">Every agent step and human decision</span></div>
+      <ol class="audit" id="audit"></ol>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="recent-title">
+    <div class="head"><h2 id="recent-title">Your recent runs</h2></div>
+    <ul class="recent" id="recent"><li class="muted">No runs yet.</li></ul>
+  </section>
+</main>
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

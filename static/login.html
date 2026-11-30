@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · ITC Rakshak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;900&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/login.css">
+</head>
+<body>
+<main class="split" aria-label="Sign in">
+  <section class="form-side">
+    <a class="wordmark" href="/">ITC Rakshak</a>
+
+    <div class="form-wrap">
+      <h1 id="title">Sign in to protect your clients' credit</h1>
+      <p class="sub" id="sub">Use Google or your email. New here? <button type="button" class="link" id="toggle">Create an account</button></p>
+
+      <button type="button" class="btn btn-google" id="google">
+        <svg aria-hidden="true" viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Continue with Google
+      </button>
+
+      <p class="or-line"><span>or with email</span></p>
+
+      <form id="form" novalidate>
+        <div class="field" id="name-field" hidden>
+          <label for="name">Your name</label>
+          <input id="name" name="name" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required inputmode="email">
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="password">Password</label>
+            <button type="button" class="link small" id="forgot">Forgot password?</button>
+          </div>
+          <div class="pw">
+            <input id="password" name="password" type="password" autocomplete="current-password" required minlength="6" aria-describedby="pw-rule">
+            <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <p class="hint" id="pw-rule">At least 6 characters.</p>
+        </div>
+        <label class="check"><input type="checkbox" id="remember" checked> Keep me signed in on this device</label>
+        <p class="msg" id="msg" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary" id="submit">Sign in</button>
+      </form>
+    </div>
+
+    <p class="fine">By signing in you agree to use the demo with sample data only. <a href="/">Back to the home page</a></p>
+  </section>
+
+  <aside class="panel" aria-label="What happens after you sign in">
+    <h2 class="panel-title">Your first run takes about 20 seconds.</h2>
+    <div class="frag" data-ui>
+      <div class="frag-row"><span>In your books</span><b>PC/2026/0457 · Pithampur Chemicals LLP · GST ₹27,000</b></div>
+      <div class="frag-row"><span>In GSTR-2B</span><b>PC/2026/0475 · same vendor and value</b></div>
+      <p class="frag-verdict"><span class="tag">₹27,000 at risk</span>The vendor mistyped the invoice number. Suggested IMS action: <b>Reject</b>, so they correct it in GSTR-1A.</p>
+    </div>
+    <ul class="panel-list">
+      <li>Five agents reconcile 40 demo invoices against GSTR-2B</li>
+      <li>Every rupee at risk is computed by code, not the model</li>
+      <li>Vendor messages wait for your approval</li>
+    </ul>
+  </aside>
+</main>
+
+<script type="module">
+  import { currentUser, withGoogle, withEmail, createAccount, resetPassword, explain } from "/static/js/auth.js";
+  const $ = (s) => document.querySelector(s);
+  const next = (() => { const n = new URLSearchParams(location.search).get("next") || "/app"; return n.startsWith("/") && !n.startsWith("//") ? n : "/app"; })();
+  if (await currentUser()) location.replace(next);
+
+  let mode = "in";
+  const msg = (t, ok = false) => { const m = $("#msg"); m.textContent = t; m.hidden = !t; m.classList.toggle("ok", ok); };
+  const busy = (b) => { $("#submit").disabled = b; $("#google").disabled = b; $("#submit").textContent = b ? "One moment…" : (mode === "in" ? "Sign in" : "Create account"); };
+
+  $("#toggle").onclick = () => {
+    mode = mode === "in" ? "up" : "in";
+    $("#name-field").hidden = mode === "in";
+    $("#title").textContent = mode === "in" ? "Sign in to protect your clients' credit" : "Create your ITC Rakshak account";
+    $("#toggle").textContent = mode === "in" ? "Create an account" : "Sign in instead";
+    $("#password").autocomplete = mode === "in" ? "current-password" : "new-password";
+    $("#forgot").hidden = mode === "up";
+    msg(""); busy(false);
+  };
+  $("#pw-toggle").onclick = () => {
+    const p = $("#password"), show = p.type === "password";
+    p.type = show ? "text" : "password";
+    $("#pw-toggle").setAttribute("aria-pressed", String(show));
+    $("#pw-toggle").setAttribute("aria-label", show ? "Hide password" : "Show password");
+  };
+  $("#google").onclick = async () => {
+    msg(""); busy(true);
+    try { await withGoogle($("#remember").checked); location.replace(next); } catch (e) { msg(explain(e)); busy(false); }
+  };
+  $("#forgot").onclick = async () => {
+    const email = $("#email").value.trim();
+    if (!email) { msg("Enter your email above first, then click Forgot password."); $("#email").focus(); return; }
+    try { await resetPassword(email); msg("Check your inbox for a link to reset your password.", true); } catch (e) { msg(explain(e)); }
+  };
+  $("#form").onsubmit = async (ev) => {
+    ev.preventDefault(); msg("");
+    const email = $("#email").value.trim(), pw = $("#password").value;
+    if (!email || !pw) { msg("Enter your email and password."); return; }
+    busy(true);
+    try {
+      if (mode === "in") await withEmail(email, pw, $("#remember").checked);
+      else await createAccount($("#name").value.trim(), email, pw);
+      location.replace(next);
+    } catch (e) { msg(explain(e)); busy(false); }
+  };
+</script>
+</body>
+</html>

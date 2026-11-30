@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITC Rakshak · Unblock your GST input tax credit</title>
+<meta name="description" content="Agents that reconcile GSTR-2B, price the input tax credit at risk and draft vendor follow-ups in Hindi or English for your CA to approve.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;900&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/landing.css">
+</head>
+<body>
+
+<header class="bar" id="bar">
+  <a class="wordmark" href="/">ITC Rakshak</a>
+  <nav aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="/login">Sign in</a>
+    <a class="btn btn-solid" href="/login?next=/app%3Fdemo%3D1">Run the demo</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Hero: pixel-grid field (21st.dev Payments Hero, ported) -->
+  <section class="hero-fx" data-chapter="navy" aria-labelledby="hero-title" id="hero">
+    <div class="fx-glow" aria-hidden="true"></div>
+    <canvas class="fx-field" id="fx-field" aria-hidden="true"></canvas>
+    <div class="fx-copy">
+      <h1 id="hero-title" class="fx-title"><span class="reveal">Unblock your</span> <span class="reveal fx-accent">GST input tax credit.</span></h1>
+      <p class="fx-sub reveal">Five AI agents reconcile your purchase register with GSTR-2B, price the credit at risk and draft vendor follow-ups in Hindi or English. Nothing goes out until your CA approves it.</p>
+      <div class="fx-ctas reveal">
+        <a class="btn btn-solid btn-lg" href="/login?next=/app%3Fdemo%3D1">Run the live demo</a>
+        <a class="btn btn-outline btn-lg" href="#how">See how it works</a>
+      </div>
+      <div class="fx-card reveal" data-ui aria-live="polite">
+        <div class="fx-card-top"><span id="fx-step">Reconciling</span><b id="fx-vendor">Narmada Packaging Pvt Ltd</b></div>
+        <div class="fx-card-amt" id="fx-amt">₹1,26,000</div>
+        <div class="fx-card-why" id="fx-why">4 invoices missing from GSTR-2B · Hindi draft ready</div>
+        <div class="fx-steps"><i class="on"></i><i></i><i></i></div>
+      </div>
+    </div>
+    <dl class="fx-stats">
+      <div><dt><span data-count="229350" data-inr>₹0</span></dt><dd>credit at risk found in one client</dd></div>
+      <div><dt><span data-count="23">0</span> s</dt><dd>for all five agents, live on Cloud Run</dd></div>
+      <div><dt><span data-count="12">0</span>/12</dt><dd>seeded mismatches caught, 0 false alarms</dd></div>
+      <div><dt><span data-count="5">0</span>/5</dt><dd>arithmetic checks passed by the critic</dd></div>
+    </dl>
+  </section>
+
+  <!-- Intro: the calendar that decides everything -->
+  <section class="intro field-navy" data-chapter="navy" aria-labelledby="intro-title">
+    <div class="intro-top">
+      <h2 id="intro-title" class="intro-title reveal">The 20th decides.</h2>
+      <p class="intro-note reveal">When a supplier files late, mistypes an invoice number or charges the wrong rate, the buyer loses the credit. From April 2026 the portal blocks GSTR-3B whenever claimed ITC exceeds GSTR-2B.</p>
+    </div>
+    <dl class="facts">
+      <div class="reveal"><dt>14th</dt><dd>GSTR-2B is generated for the month</dd></div>
+      <div class="reveal"><dt>20th</dt><dd>GSTR-3B is due, blocked on any excess</dd></div>
+      <div class="reveal"><dt>7 days</dt><dd>to answer a DRC-01C under Rule 88D</dd></div>
+      <div class="reveal live-fact"><dt id="days-left">20 days</dt><dd id="days-left-note">until the next GSTR-3B, counted from today</dd></div>
+    </dl>
+    <figure class="intro-photo reveal">
+      <img src="/static/img/shopkeeper-indian-market.jpg" width="1600" height="1067" loading="lazy"
+           alt="A shopkeeper on a mobile phone behind his counter in an Indian market">
+      <figcaption>A shopkeeper in an Indian market. Today, vendor mismatches are chased on calls like this one, invoice by invoice.</figcaption>
+    </figure>
+  </section>
+
+  <!-- Showcase: the headline is an input -->
+  <section class="showcase field-pink" data-chapter="pink" aria-labelledby="try-title">
+    <h2 id="try-title" class="try-title reveal">Type an invoice number the way your books have it.</h2>
+    <div class="try-line reveal" data-ui>
+      <label for="inv" class="sr-only">Invoice number from the purchase register</label>
+      <input id="inv" class="try-input" value="PC/2026/0457" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="answer reveal" data-ui id="answer" aria-live="polite"></div>
+    <div class="examples reveal">
+      <span>Try another:</span>
+      <button type="button" data-ex="MSI/101">MSI/101</button>
+      <button type="button" data-ex="NP-1182">NP-1182</button>
+      <button type="button" data-ex="DE/26-27/311">DE/26-27/311</button>
+      <button type="button" data-ex="MTC/5512">MTC/5512</button>
+    </div>
+  </section>
+
+  <!-- How it works: call and response -->
+  <section class="how field-navy" id="how" data-chapter="navy" aria-labelledby="how-title">
+    <div class="how-col">
+      <h2 id="how-title" class="how-title reveal">Two files in, six messages out</h2>
+
+      <div class="exchange">
+        <p class="say reveal">First, drop in two files.</p>
+        <div class="call reveal" data-ui>
+          <span>purchase_register.csv <em>40 rows · Tally export</em></span>
+          <span>gstr2b.csv <em>35 rows · downloaded from the portal</em></span>
+        </div>
+        <div class="resp reveal" data-ui>
+          <p class="resp-head">Intake agent mapped the columns with Gemini</p>
+          <table class="map">
+            <tr><td>Party GSTIN/UIN</td><td>supplier GSTIN</td></tr>
+            <tr><td>Supplier Invoice No.</td><td>invoice number</td></tr>
+            <tr><td>Taxable Amount</td><td>taxable value</td></tr>
+            <tr><td>SGST/UTGST</td><td>state tax</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="exchange">
+        <p class="say reveal">Then five agents reconcile and price it.</p>
+        <div class="call reveal" data-ui><span>Run · Nov 2026 · Shree Annapurna Traders</span></div>
+        <div class="resp reveal" data-ui>
+          <ol class="trace">
+            <li><b>Intake</b><span>40 + 35 rows normalised, 0 bad GSTINs</span><i>5.9 s</i></li>
+            <li><b>Reconcile</b><span>29 matched, 1 typo found by fuzzy match</span><i>0.0 s</i></li>
+            <li><b>Risk &amp; Rules</b><span>12 issues, ₹2,29,350 at risk</span><i>3.7 s</i></li>
+            <li><b>Follow-up</b><span>6 vendor drafts, 3 in Hindi</span><i>6.4 s</i></li>
+            <li><b>Supervisor</b><span>5 of 5 checks passed</span><i>3.6 s</i></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="exchange">
+        <p class="say reveal">Finally, your CA reads, edits and approves.</p>
+        <div class="resp resp-wide reveal" data-ui>
+          <div class="wa-head"><b>Narmada Packaging Pvt Ltd</b><span>4 invoices · ₹1,26,000 at risk · हिंदी</span></div>
+          <p class="wa-bubble" lang="hi">नमस्ते नर्मदा पैकेजिंग टीम, श्री अन्नपूर्णा ट्रेडर्स की ओर से। नवंबर 2026 के हमारे ये invoice आपके GSTR-1 में नहीं दिख रहे हैं। कृपया 14 दिसंबर से पहले फाइल कर दें ताकि हमें ITC मिल सके:<br>
+          • NP-1182 (02-11-2026), GST ₹32,400<br>• NP-1190 (09-11-2026), GST ₹37,800<br>• NP-1203 (16-11-2026), GST ₹26,100<br>• NP-1217 (23-11-2026), GST ₹29,700<br>धन्यवाद!</p>
+          <div class="wa-actions"><span>Invoice list and amounts inserted by code, not the model</span><button type="button" class="ui-btn" id="fake-approve">Approve &amp; queue</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Proof: the findings as a table -->
+  <section class="proof field-paper" data-chapter="paper" aria-labelledby="proof-title">
+    <h2 id="proof-title" class="proof-title reveal"><span>Found,</span><span class="step">to the rupee.</span></h2>
+    <p class="proof-note reveal">One demo client, 40 invoices, six vendors with seeded mistakes. Every one was found, and nothing else was flagged.</p>
+    <table class="findings reveal">
+      <caption class="sr-only">Issues found in the demo client's November 2026 GSTR-2B</caption>
+      <thead><tr><th scope="col">Vendor</th><th scope="col">Invoice</th><th scope="col">What went wrong</th><th scope="col" class="num">ITC at risk</th></tr></thead>
+      <tbody>
+        <tr><td>Narmada Packaging</td><td>NP-1182, 1190, 1203, 1217</td><td>Vendor has not filed these invoices</td><td class="num">₹1,26,000</td></tr>
+        <tr><td>Ujjain Agro Foods</td><td>UAF-0071, 0076</td><td>Filed late, not in this month's 2B</td><td class="num">₹27,900</td></tr>
+        <tr><td>Pithampur Chemicals</td><td>PC/2026/0457</td><td>Reported as PC/2026/0475</td><td class="num">₹27,000</td></tr>
+        <tr><td>Deccan Electricals</td><td>DE/26-27/311, 322</td><td>Charged 12% instead of 18%</td><td class="num">₹21,000</td></tr>
+        <tr><td>Sabarmati Textiles</td><td>ST-4401</td><td>Taxable value ₹1,25,000 reported as ₹12,500</td><td class="num">₹20,250</td></tr>
+        <tr><td>Mumbai Tools</td><td>MTC/5512</td><td>Amended down without a credit note</td><td class="num">₹7,200</td></tr>
+        <tr><td>Bhopal Logistics</td><td>BL/7812</td><td>In 2B but not booked yet: keep pending</td><td class="num">₹0</td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="3">Total input tax credit at risk</td><td class="num">₹2,29,350</td></tr></tfoot>
+    </table>
+  </section>
+
+  <!-- Picture band -->
+  <figure class="band" data-chapter="navy">
+    <img class="drift" src="/static/img/open-for-business-at-the-cloth-market.jpg" width="1600" height="1067" loading="lazy"
+         alt="A cloth shop open for business, saris hanging at the door and the owner seated inside">
+    <figcaption>A cloth market shop. Every business like this one claims input tax credit on what it buys.</figcaption>
+  </figure>
+
+  <!-- Pricing: the price, very large -->
+  <section class="pricing field-navy" id="pricing" data-chapter="navy" aria-labelledby="price-title">
+    <div class="price-copy">
+      <h2 id="price-title" class="price-title reveal">Priced per client GSTIN</h2>
+      <p class="reveal">For CA firms, at pilot pricing we are validating with our first firms. One blocked ₹50,000 of credit costs a business more than a year of this.</p>
+    </div>
+    <div class="price-figure">
+      <p class="price reveal" aria-label="₹199 per client GSTIN per month"><span class="cur">₹</span>199<span class="per">a month</span></p>
+      <div class="price-chip reveal" data-ui><b>₹2,29,350</b><span>at risk, found in 23 s</span></div>
+      <ul class="included">
+        <li class="reveal">Monthly run on the 14th, when GSTR-2B lands</li>
+        <li class="reveal">Vendor drafts in Hindi and English</li>
+        <li class="reveal">Approval queue and full audit trail</li>
+        <li class="reveal">Runs in your own Google Cloud project</li>
+      </ul>
+      <a class="btn btn-pink btn-lg reveal" href="/login?next=/app%3Fdemo%3D1">Start with the demo</a>
+    </div>
+  </section>
+
+  <!-- Pilot: Indore -->
+  <section class="pilot field-pink" data-chapter="pink" aria-labelledby="pilot-title">
+    <div class="pilot-copy">
+      <h2 id="pilot-title" class="pilot-title reveal">Starting in Indore</h2>
+      <p class="pilot-statement reveal">We will sit with ten Indore CA firms through one filing month, from the 14th to the 20th, and automate what we learn.</p>
+    </div>
+    <figure class="pilot-photo reveal">
+      <img src="/static/img/indore-rajwada-at-night.jpg" width="1600" height="1195" loading="lazy" alt="Rajwada palace in Indore lit up at night">
+      <figcaption>Rajwada, Indore.</figcaption>
+    </figure>
+    <figure class="pilot-photo-2 reveal">
+      <img src="/static/img/stall-at-sarafa-bajar.jpg" width="1205" height="1600" loading="lazy" alt="A coconut stall at Sarafa Bazaar in Indore at night">
+      <figcaption>Sarafa Bazaar, Indore.</figcaption>
+    </figure>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq field-navy" data-chapter="navy" aria-labelledby="faq-title">
+    <h2 id="faq-title" class="faq-title reveal">Questions CAs ask first</h2>
+    <div class="faq-list">
+      <details class="reveal"><summary>Does it file anything on the GST portal?</summary>
+        <p>No. It suggests an IMS action for each invoice (Accept, Reject or Pending) with the reason. Your CA records the actions on the portal, or later through a GST Suvidha Provider.</p></details>
+      <details class="reveal"><summary>Can the AI get the numbers wrong?</summary>
+        <p>Every rupee figure is computed by code. Gemini maps columns, explains causes and writes messages. The supervisor agent rejects any AI text that contains an amount the code did not compute.</p></details>
+      <details class="reveal"><summary>Where does my clients' data go?</summary>
+        <p>It stays in the Google Cloud project the app runs in, in the Mumbai region. Prompts and replies are never written to logs, and the service account has only the permissions it needs.</p></details>
+      <details class="reveal"><summary>Which files does it read?</summary>
+        <p>Purchase registers exported from Tally, Excel or any CSV, and GSTR-2B as CSV, Excel or the portal's JSON download. Messy column names are fine; the intake agent maps them.</p></details>
+      <details class="reveal"><summary>Are vendor messages sent automatically?</summary>
+        <p>Never. Each draft waits in the approval queue until your CA reads, edits and approves it. In this prototype approved messages are queued; sending through the WhatsApp Business API comes next.</p></details>
+      <details class="reveal"><summary>What happens on the 14th?</summary>
+        <p>Cloud Scheduler runs the reconciliation as soon as GSTR-2B is generated, so the six days before GSTR-3B go into fixing mismatches instead of finding them.</p></details>
+    </div>
+  </section>
+
+  <!-- CTA: question at both edges -->
+  <section class="cta field-ink" data-chapter="ink" aria-labelledby="cta-title">
+    <h2 id="cta-title" class="cta-title"><span class="reveal">Our 40 invoices</span><span class="reveal cta-line2">or yours?</span></h2>
+    <div class="cta-choice">
+      <a class="btn btn-pink btn-lg reveal" href="/login?next=/app%3Fdemo%3D1">Run the demo client</a>
+      <span class="or reveal">or</span>
+      <a class="btn btn-outline btn-lg reveal" href="/login?next=/app">Upload my files</a>
+    </div>
+    <p class="cta-after reveal">Both start with a quick sign-in, with Google or email.</p>
+  </section>
+</main>
+
+<footer class="foot field-pink" data-chapter="pink">
+  <div class="foot-row">
+    <ul class="places">
+      <li><a href="/login?next=/app%3Fdemo%3D1">Try the live demo</a></li>
+      <li><a href="https://github.com/prabii/itc-rakshak">Read the code on GitHub</a></li>
+      <li><a href="#how">See how it works</a></li>
+    </ul>
+    <div class="foot-cols">
+      <div><h3>Product</h3><a href="/app">Dashboard</a><a href="/login">Sign in</a><a href="#pricing">Pricing</a></div>
+      <div><h3>Built on</h3><span>Vertex AI Gemini</span><span>Cloud Run, Mumbai</span><span>Firestore</span></div>
+      <div><h3>Team Rush_In_Last</h3><span>Satti Sai Srikara Prabhas</span><span>Deepika Chebrolu</span><span>BUILD 2036</span></div>
+    </div>
+  </div>
+  <p class="foot-name" aria-hidden="true">ITC Rakshak</p>
+  <div class="legal">
+    <p>Demo data is fictional. Pictures: <a href="https://commons.wikimedia.org/w/index.php?curid=146851806">“Shopkeeper - Indian Market”</a> by RioRiyoRio, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=47411477">“Open for Business at the Cloth Market”</a> by John Hoey, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=153187940">“Indore Rajwada at night”</a> by Surendra 1999, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=160434093">“Stall at Sarafa Bajar”</a> by आर्या जोशी, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; all via Wikimedia Commons.</p>
+    <a href="#hero-title">Back to top</a>
+  </div>
+</footer>
+
+<script src="/static/js/demo-data.js"></script>
+<script src="/static/js/landing.js"></script>
+<script type="module">import { pixelField } from "/static/js/pixelfield.js"; pixelField(document.getElementById("hero"), document.getElementById("fx-field"));</script>
+</body>
+</html>
