@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.json.key
+application_default_credentials.json
+# notes for another product, template and generated deck (uploaded separately)
+CONNECT_GOOGLE_CLOUD.md
+*.pptx
+deck/*.pdf
+docs/screenshots/full.png

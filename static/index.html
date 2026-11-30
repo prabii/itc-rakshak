@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITC Rakshak · Agentic GST ITC protection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="shield" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="currentColor" opacity=".18"/><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1.2 13.6-3.4-3.4 1.4-1.4 2 2 4.6-4.6 1.4 1.4-6 6Z" fill="currentColor"/></svg>
+    </div>
+    <div>
+      <h1>ITC Rakshak</h1>
+      <p>Multi-agent AI that protects GST input tax credit for Indian MSMEs</p>
+    </div>
+  </div>
+  <div class="meta">
+    <span id="client" class="pill"></span>
+    <span id="mode" class="pill"></span>
+  </div>
+</header>
+
+<main>
+  <section class="run card">
+    <div class="run-left">
+      <h2>Run reconciliation</h2>
+      <p class="muted">Upload the purchase register (Tally/Excel/CSV) and the GSTR-2B (CSV, XLSX or portal JSON), or run the demo client: 40 invoices, 12 vendors, Nov 2026.</p>
+      <div class="actions">
+        <button id="runSample" class="btn primary">Run demo client</button>
+        <span class="or">or</span>
+        <label class="file"><input type="file" id="books" accept=".csv,.xlsx,.json"><span>Purchase register</span></label>
+        <label class="file"><input type="file" id="g2b" accept=".csv,.xlsx,.json"><span>GSTR-2B</span></label>
+        <button id="runUpload" class="btn" disabled>Run on my files</button>
+      </div>
+      <p class="tiny muted">Sample files: <a href="/sample/purchase_register.csv">purchase_register.csv</a> · <a href="/sample/gstr2b.csv">gstr2b.csv</a>. Nothing goes to a vendor without your approval.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Agent trace</h2><span id="elapsed" class="muted mono"></span></div>
+    <ol class="pipeline" id="pipeline"></ol>
+    <div class="log mono" id="log"><div class="muted">Waiting for a run…</div></div>
+  </section>
+
+  <div id="results" hidden>
+    <section class="kpis" id="kpis"></section>
+
+    <section class="card brief">
+      <div class="head"><h2>Supervisor briefing</h2><span id="briefBy" class="tag"></span></div>
+      <p class="headline" id="headline"></p>
+      <ul id="bullets"></ul>
+      <details><summary>Critic checks <span id="checkScore"></span></summary><ul class="checks" id="checks"></ul></details>
+    </section>
+
+    <section class="card">
+      <div class="head">
+        <h2>Mismatches and IMS actions</h2>
+        <button id="approveIms" class="btn">Approve suggested IMS actions</button>
+      </div>
+      <div class="table-wrap"><table id="issues"><thead><tr>
+        <th>Vendor</th><th>Invoice</th><th>Cause</th><th class="num">ITC at risk</th><th>Risk</th><th>IMS action</th><th>Why</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="card vendors">
+      <div class="head"><h2>Vendor follow-ups</h2><span class="muted">Approval queue · CA in the loop</span></div>
+      <div class="vgrid">
+        <ul class="vlist" id="vlist"></ul>
+        <div class="vdetail" id="vdetail"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="head"><h2>Audit trail</h2><span class="muted">Every agent step and human decision</span></div>
+      <ol class="audit mono" id="audit"></ol>
+    </section>
+  </div>
+</main>
+<footer>Code does the maths, the LLM does the judgement · Vertex AI Gemini · Cloud Run · Firestore · Demo data is fictional</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
